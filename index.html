@@ -33,8 +33,8 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .yn .card{margin:0}
 .yn .btn{height:72px;font-size:26px}
 .yn .card.pin{padding:10px}
-#tagbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;max-width:520px;margin:0 auto;-webkit-overflow-scrolling:touch}
-#tagbar .tag{flex:0 0 auto;white-space:nowrap}
+#tagbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;max-width:520px;margin:0 auto;max-height:42vh;overflow-y:auto}
+#tagbar .tag{flex:0 0 auto;white-space:nowrap;padding:10px 16px;font-size:17px}
 .tag{border:2px solid var(--accent);background:var(--card);color:var(--ink);border-radius:999px;padding:12px 18px;font-size:18px;font-weight:600;cursor:pointer}
 .tag.on{background:var(--accent);color:#fff}
 .tag.home{border-color:var(--accent2)}
@@ -47,7 +47,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 </style>
 </head>
 <body class="nosel">
-<header><h1 id="title">Meine Sätze</h1><div class="test" id="status">v2 · Start</div></header>
+<header><h1 id="title">Meine Sätze</h1><div class="test" id="status">v2.0</div></header>
 <div id="app"></div>
 <nav id="tagbar"></nav>
 <div id="overlay"><div class="box" id="obox">Kopiert ✓</div></div>
@@ -59,6 +59,7 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
+  VERSION: '2.0',
   SHEET_CSV_URL: ''    // Google-Sheet CSV-Link (leer = nur eingebaute Beispielsaetze)
 };
 /* ================= DATEN (aus sentences.txt) ================= */
@@ -183,6 +184,8 @@ function toast(msg,kind){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>{o.style.display='none'; if(view==='start') render();}, SETTINGS.OVERLAY_MS);
 }
 
+function fitBar(){ const b=document.getElementById('tagbar'); document.body.style.paddingBottom=(b.offsetHeight+24)+'px'; }
+window.addEventListener('resize',fitBar);
 function render(){
   const app=document.getElementById('app'); app.innerHTML='';
   const bar=document.getElementById('tagbar'); bar.innerHTML='';
@@ -204,6 +207,7 @@ function render(){
     if(!list.length) app.appendChild(el('div','empty','Keine Sätze'));
     list.forEach(s=>app.appendChild(sentenceCard(s)));
   }
+  fitBar();
 }
 render();
 let SHEET_URL = SETTINGS.SHEET_CSV_URL;
@@ -212,7 +216,7 @@ try{
   if(m){ localStorage.setItem('sh1_url', decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname+location.search); }
   SHEET_URL = SHEET_URL || localStorage.getItem('sh1_url') || '';
 }catch(e){}
-function setStatus(t){ const e=document.getElementById('status'); if(e) e.textContent='v2 · '+t; }
+function setStatus(t){ const e=document.getElementById('status'); if(e) e.textContent='v'+SETTINGS.VERSION+' · '+t; }
 setStatus(SHEET_URL?'Sheet lädt ...':'kein Sheet-Link');
 if(SHEET_URL){
   fetch(SHEET_URL,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{

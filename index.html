@@ -59,7 +59,7 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '2.0',
+  VERSION: '2.1',
   SHEET_CSV_URL: ''    // Google-Sheet CSV-Link (leer = nur eingebaute Beispielsaetze)
 };
 /* ================= DATEN (aus sentences.txt) ================= */
@@ -73,7 +73,7 @@ function saveCounts(){ try{ localStorage.setItem(LS, JSON.stringify(counts)); }c
 
 let SENT = SENTENCES;
 const LSS = 'sh1_sheet';
-function prep(list){ list.forEach((s,i)=>{ s.i=i; s.key=s.text; }); return list; }
+function prep(list){ list.forEach((s,i)=>{ s.i=i; s.key=s.text; s.tags=String(s.tag).split(/[,;\/]/).map(x=>x.trim()).filter(Boolean); }); return list; }
 function parseCSV(t){
   const rows=[]; let r=[], c='', q=false;
   for(let i=0;i<t.length;i++){ const ch=t[i];
@@ -99,7 +99,7 @@ function fromRows(rows){
 try{ const c=JSON.parse(localStorage.getItem(LSS)||'null'); if(c&&c.length) SENT=c; }catch(e){}
 prep(SENT);
 let TAGS = [];
-function calcTags(){ TAGS=[...new Set(SENT.filter(s=>s.prio!=='pin').map(s=>s.tag))]; }
+function calcTags(){ TAGS=[...new Set(SENT.filter(s=>s.prio!=='pin').flatMap(s=>s.tags))]; }
 calcTags();
 let view = 'start';
 
@@ -203,7 +203,7 @@ function render(){
     box.appendChild(inp); box.appendChild(b); app.appendChild(box);
   } else {
     app.appendChild(el('h2',null,view));
-    const list=SENT.filter(s=>s.tag===view && s.prio!=='pin');
+    const list=SENT.filter(s=>s.tags.includes(view) && s.prio!=='pin');
     if(!list.length) app.appendChild(el('div','empty','Keine Sätze'));
     list.forEach(s=>app.appendChild(sentenceCard(s)));
   }

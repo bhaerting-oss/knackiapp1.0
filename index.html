@@ -47,7 +47,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 </style>
 </head>
 <body class="nosel">
-<header><h1 id="title">Meine Sätze</h1><div class="test">Testversion</div></header>
+<header><h1 id="title">Meine Sätze</h1><div class="test" id="status">v2 · Start</div></header>
 <div id="app"></div>
 <nav id="tagbar"></nav>
 <div id="overlay"><div class="box" id="obox">Kopiert ✓</div></div>
@@ -193,6 +193,11 @@ function render(){
     if(pins.length){ const g=el('div','yn'); pins.forEach(s=>g.appendChild(sentenceCard(s,{pin:true}))); app.appendChild(g); }
     app.appendChild(el('h2',null,'Häufig'));
     sortedFrequent().forEach(s=>app.appendChild(sentenceCard(s)));
+    const box=el('div','card'); box.style.marginTop='24px';
+    box.appendChild(el('div','test','Sheet-Link (einmalig einfügen):'));
+    const inp=document.createElement('input'); inp.type='text'; inp.placeholder='https://docs.google.com/...'; inp.style.cssText='width:100%;font-size:16px;padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:10px'; inp.setAttribute('autocapitalize','off'); inp.setAttribute('autocorrect','off');
+    const b=el('button','tag','Speichern & laden'); b.onclick=()=>{ const v=inp.value.trim(); if(v){ try{localStorage.setItem('sh1_url',v);}catch(e){} location.reload(); } };
+    box.appendChild(inp); box.appendChild(b); app.appendChild(box);
   } else {
     app.appendChild(el('h2',null,view));
     const list=SENT.filter(s=>s.tag===view && s.prio!=='pin');
@@ -207,11 +212,14 @@ try{
   if(m){ localStorage.setItem('sh1_url', decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname+location.search); }
   SHEET_URL = SHEET_URL || localStorage.getItem('sh1_url') || '';
 }catch(e){}
+function setStatus(t){ const e=document.getElementById('status'); if(e) e.textContent='v2 · '+t; }
+setStatus(SHEET_URL?'Sheet lädt ...':'kein Sheet-Link');
 if(SHEET_URL){
   fetch(SHEET_URL,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
     const list=fromRows(parseCSV(t));
-    if(list.length){ try{localStorage.setItem(LSS,JSON.stringify(list));}catch(e){} SENT=prep(list); calcTags(); if(view!=='start'&&!TAGS.includes(view)) view='start'; render(); }
-  }).catch(()=>{});
+    if(list.length){ try{localStorage.setItem(LSS,JSON.stringify(list));}catch(e){} SENT=prep(list); calcTags(); setStatus('Sheet OK ('+list.length+')'); if(view!=='start'&&!TAGS.includes(view)) view='start'; render(); }
+    else setStatus('Sheet leer');
+  }).catch(()=>{ setStatus('Sheet Fehler (Cache)'); });
 }
 </script>
 </body>

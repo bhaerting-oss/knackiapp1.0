@@ -59,14 +59,16 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '2.1',
+  VERSION: '2.2',
+  CLEAN_START: '2026-12-17a',
   SHEET_CSV_URL: ''    // Google-Sheet CSV-Link (leer = nur eingebaute Beispielsaetze)
 };
 /* ================= DATEN (aus sentences.txt) ================= */
-const SENTENCES = [{"tag": "Alltag", "prio": "pin", "text": "Ja"}, {"tag": "Alltag", "prio": "pin", "text": "Nein"}, {"tag": "Alltag", "prio": 3, "text": "Ich brauche Hilfe."}, {"tag": "Alltag", "prio": 2, "text": "Danke, das ist nett."}, {"tag": "Alltag", "prio": 0, "text": "Bitte warte kurz."}, {"tag": "Alltag", "prio": 0, "text": "Ich bin müde."}, {"tag": "Alltag", "prio": 0, "text": "Mir geht es gut."}, {"tag": "Alltag", "prio": 0, "text": "Mir geht es heute nicht so gut."}, {"tag": "Alltag", "prio": 0, "text": "Kannst du mich anrufen?"}, {"tag": "Alltag", "prio": 0, "text": "Ich rufe später zurück."}, {"tag": "Essen", "prio": 1, "text": "Ich habe Hunger."}, {"tag": "Essen", "prio": 0, "text": "Ich habe Durst."}, {"tag": "Essen", "prio": 0, "text": "Ich möchte einen Kaffee."}, {"tag": "Essen", "prio": 0, "text": "Das schmeckt gut."}, {"tag": "Essen", "prio": 0, "text": "Ich möchte nichts essen."}, {"tag": "Essen", "prio": 0, "text": "Heute esse ich gern Fisch."}, {"tag": "Familie", "prio": 0, "text": "Wie geht es euch?"}, {"tag": "Familie", "prio": 0, "text": "Ich denke an dich."}, {"tag": "Familie", "prio": 0, "text": "Kommst du heute vorbei?"}, {"tag": "Familie", "prio": 0, "text": "Ich freue mich auf Sonntag."}, {"tag": "Familie", "prio": 0, "text": "Grüß die Kinder von mir."}, {"tag": "Freunde", "prio": 0, "text": "Wollen wir uns treffen?"}, {"tag": "Freunde", "prio": 0, "text": "Hast du heute Zeit?"}, {"tag": "Freunde", "prio": 0, "text": "Schön, von dir zu hören."}, {"tag": "Freunde", "prio": 0, "text": "Ich melde mich morgen."}, {"tag": "Freunde", "prio": 0, "text": "Ich war angeln."}, {"tag": "Versicherung", "prio": 0, "text": "Ich habe eine Frage zu meiner Rechnung."}, {"tag": "Versicherung", "prio": 0, "text": "Bitte schicken Sie mir die Unterlagen per Post."}, {"tag": "Versicherung", "prio": 0, "text": "Ich brauche einen Termin."}, {"tag": "Versicherung", "prio": 0, "text": "Mein Angehöriger ruft Sie zurück."}];
+const SENTENCES = /*SENTENCES*/[];
 /* ================================================== */
 
 const LS = 'sh1_counts';
+try{ if(localStorage.getItem('sh1_clean')!==SETTINGS.CLEAN_START){ localStorage.removeItem('sh1_counts'); localStorage.removeItem('sh1_sheet'); localStorage.setItem('sh1_clean',SETTINGS.CLEAN_START); } }catch(e){}
 let counts = {};
 try { counts = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){ counts = {}; }
 function saveCounts(){ try{ localStorage.setItem(LS, JSON.stringify(counts)); }catch(e){} }

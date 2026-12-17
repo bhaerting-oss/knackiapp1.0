@@ -59,9 +59,9 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '2.2',
+  VERSION: '2.3',
   CLEAN_START: '2026-12-17a',
-  SHEET_CSV_URL: ''    // Google-Sheet CSV-Link (leer = nur eingebaute Beispielsaetze)
+  SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRo646NjUgux0ONNMh9mY_LQUo2iEpWo92IbMktqZZ8H-6h8mYjRZ8Y_a2PJ-p6zLdjOINuDu8WAQcx/pub?gid=0&single=true&output=csv'    // Google-Sheet CSV-Link (leer = nur eingebaute Beispielsaetze)
 };
 /* ================= DATEN (aus sentences.txt) ================= */
 const SENTENCES = /*SENTENCES*/[];
@@ -216,7 +216,7 @@ let SHEET_URL = SETTINGS.SHEET_CSV_URL;
 try{
   const m=location.hash.match(/sheet=([^&]+)/);
   if(m){ localStorage.setItem('sh1_url', decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname+location.search); }
-  SHEET_URL = SHEET_URL || localStorage.getItem('sh1_url') || '';
+  SHEET_URL = localStorage.getItem('sh1_url') || SHEET_URL;
 }catch(e){}
 function setStatus(t){ const e=document.getElementById('status'); if(e) e.textContent='v'+SETTINGS.VERSION+' · '+t; }
 setStatus(SHEET_URL?'Sheet lädt ...':'kein Sheet-Link');

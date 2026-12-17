@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="Meine Sätze">
 <title>Meine Sätze</title>
 <style>
 :root{
@@ -19,7 +16,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-body{max-width:520px;margin:0 auto;padding:12px 12px calc(150px + env(safe-area-inset-bottom));font-size:20px;line-height:1.3}
+body{max-width:520px;margin:0 auto;padding:12px 12px calc(110px + env(safe-area-inset-bottom));font-size:20px;line-height:1.3}
 .nosel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
 h1{font-size:22px;margin:0}
@@ -36,7 +33,8 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .yn .card{margin:0}
 .yn .btn{height:72px;font-size:26px}
 .yn .card.pin{padding:10px}
-#tagbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px;margin:0 auto}
+#tagbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;max-width:520px;margin:0 auto;-webkit-overflow-scrolling:touch}
+#tagbar .tag{flex:0 0 auto;white-space:nowrap}
 .tag{border:2px solid var(--accent);background:var(--card);color:var(--ink);border-radius:999px;padding:12px 18px;font-size:18px;font-weight:600;cursor:pointer}
 .tag.on{background:var(--accent);color:#fff}
 .tag.home{border-color:var(--accent2)}
@@ -60,7 +58,8 @@ const SETTINGS = {
   HOLD_MS: 700,        // so lange halten zum Kopieren (0 = einfaches Tippen)
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
-  OVERLAY_MS: 1300     // so lange bleibt "Kopiert"
+  OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
+  SHEET_CSV_URL: ''    // Google-Sheet CSV-Link (leer = nur eingebaute Beispielsaetze)
 };
 /* ================= DATEN (aus sentences.txt) ================= */
 const SENTENCES = [{"tag": "Alltag", "prio": "pin", "text": "Ja"}, {"tag": "Alltag", "prio": "pin", "text": "Nein"}, {"tag": "Alltag", "prio": 3, "text": "Ich brauche Hilfe."}, {"tag": "Alltag", "prio": 2, "text": "Danke, das ist nett."}, {"tag": "Alltag", "prio": 0, "text": "Bitte warte kurz."}, {"tag": "Alltag", "prio": 0, "text": "Ich bin müde."}, {"tag": "Alltag", "prio": 0, "text": "Mir geht es gut."}, {"tag": "Alltag", "prio": 0, "text": "Mir geht es heute nicht so gut."}, {"tag": "Alltag", "prio": 0, "text": "Kannst du mich anrufen?"}, {"tag": "Alltag", "prio": 0, "text": "Ich rufe später zurück."}, {"tag": "Essen", "prio": 1, "text": "Ich habe Hunger."}, {"tag": "Essen", "prio": 0, "text": "Ich habe Durst."}, {"tag": "Essen", "prio": 0, "text": "Ich möchte einen Kaffee."}, {"tag": "Essen", "prio": 0, "text": "Das schmeckt gut."}, {"tag": "Essen", "prio": 0, "text": "Ich möchte nichts essen."}, {"tag": "Essen", "prio": 0, "text": "Heute esse ich gern Fisch."}, {"tag": "Familie", "prio": 0, "text": "Wie geht es euch?"}, {"tag": "Familie", "prio": 0, "text": "Ich denke an dich."}, {"tag": "Familie", "prio": 0, "text": "Kommst du heute vorbei?"}, {"tag": "Familie", "prio": 0, "text": "Ich freue mich auf Sonntag."}, {"tag": "Familie", "prio": 0, "text": "Grüß die Kinder von mir."}, {"tag": "Freunde", "prio": 0, "text": "Wollen wir uns treffen?"}, {"tag": "Freunde", "prio": 0, "text": "Hast du heute Zeit?"}, {"tag": "Freunde", "prio": 0, "text": "Schön, von dir zu hören."}, {"tag": "Freunde", "prio": 0, "text": "Ich melde mich morgen."}, {"tag": "Freunde", "prio": 0, "text": "Ich war angeln."}, {"tag": "Versicherung", "prio": 0, "text": "Ich habe eine Frage zu meiner Rechnung."}, {"tag": "Versicherung", "prio": 0, "text": "Bitte schicken Sie mir die Unterlagen per Post."}, {"tag": "Versicherung", "prio": 0, "text": "Ich brauche einen Termin."}, {"tag": "Versicherung", "prio": 0, "text": "Mein Angehöriger ruft Sie zurück."}];
@@ -71,12 +70,40 @@ let counts = {};
 try { counts = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){ counts = {}; }
 function saveCounts(){ try{ localStorage.setItem(LS, JSON.stringify(counts)); }catch(e){} }
 
-SENTENCES.forEach((s,i)=>{ s.i=i; s.key=s.text; });
-const TAGS = [...new Set(SENTENCES.filter(s=>s.prio!=='pin').map(s=>s.tag))];
+let SENT = SENTENCES;
+const LSS = 'sh1_sheet';
+function prep(list){ list.forEach((s,i)=>{ s.i=i; s.key=s.text; }); return list; }
+function parseCSV(t){
+  const rows=[]; let r=[], c='', q=false;
+  for(let i=0;i<t.length;i++){ const ch=t[i];
+    if(q){ if(ch==='"'){ if(t[i+1]==='"'){c+='"';i++;} else q=false; } else c+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','||ch===';'&&false){ r.push(c); c=''; }
+    else if(ch==='\n'){ r.push(c); rows.push(r); r=[]; c=''; }
+    else if(ch!=='\r') c+=ch;
+  }
+  if(c||r.length){ r.push(c); rows.push(r); }
+  return rows;
+}
+function fromRows(rows){
+  const out=[];
+  rows.forEach((r,i)=>{
+    const tag=(r[0]||'').trim(), pr=(r[1]||'').trim(), text=(r[2]||'').trim();
+    if(!tag||!text) return;
+    if(i===0 && tag.toLowerCase()==='tag') return;
+    out.push({tag, prio: pr.toLowerCase()==='pin' ? 'pin' : (parseInt(pr,10)||0), text});
+  });
+  return out;
+}
+try{ const c=JSON.parse(localStorage.getItem(LSS)||'null'); if(c&&c.length) SENT=c; }catch(e){}
+prep(SENT);
+let TAGS = [];
+function calcTags(){ TAGS=[...new Set(SENT.filter(s=>s.prio!=='pin').map(s=>s.tag))]; }
+calcTags();
 let view = 'start';
 
 function sortedFrequent(){
-  const rest = SENTENCES.filter(s=>s.prio!=='pin');
+  const rest = SENT.filter(s=>s.prio!=='pin');
   const rank = s => [ (typeof s.prio==='number'? s.prio:0), (counts[s.key]||0) ];
   const cand = rest.filter(s=> (s.prio>0) || (counts[s.key]||0)>0 );
   cand.sort((a,b)=>{ const A=rank(a),B=rank(b); return (B[0]-A[0]) || (B[1]-A[1]) || (a.i-b.i); });
@@ -162,18 +189,30 @@ function render(){
   const home=el('button','tag home'+(view==='start'?' on':''),'Start'); home.onclick=()=>{view='start';render();window.scrollTo(0,0)}; bar.appendChild(home);
   TAGS.forEach(t=>{ const b=el('button','tag'+(view===t?' on':''),t); b.onclick=()=>{view=t;render();window.scrollTo(0,0)}; bar.appendChild(b); });
   if(view==='start'){
-    const pins=SENTENCES.filter(s=>s.prio==='pin');
+    const pins=SENT.filter(s=>s.prio==='pin');
     if(pins.length){ const g=el('div','yn'); pins.forEach(s=>g.appendChild(sentenceCard(s,{pin:true}))); app.appendChild(g); }
     app.appendChild(el('h2',null,'Häufig'));
     sortedFrequent().forEach(s=>app.appendChild(sentenceCard(s)));
   } else {
     app.appendChild(el('h2',null,view));
-    const list=SENTENCES.filter(s=>s.tag===view && s.prio!=='pin');
+    const list=SENT.filter(s=>s.tag===view && s.prio!=='pin');
     if(!list.length) app.appendChild(el('div','empty','Keine Sätze'));
     list.forEach(s=>app.appendChild(sentenceCard(s)));
   }
 }
 render();
+let SHEET_URL = SETTINGS.SHEET_CSV_URL;
+try{
+  const m=location.hash.match(/sheet=([^&]+)/);
+  if(m){ localStorage.setItem('sh1_url', decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname+location.search); }
+  SHEET_URL = SHEET_URL || localStorage.getItem('sh1_url') || '';
+}catch(e){}
+if(SHEET_URL){
+  fetch(SHEET_URL,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+    const list=fromRows(parseCSV(t));
+    if(list.length){ try{localStorage.setItem(LSS,JSON.stringify(list));}catch(e){} SENT=prep(list); calcTags(); if(view!=='start'&&!TAGS.includes(view)) view='start'; render(); }
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>

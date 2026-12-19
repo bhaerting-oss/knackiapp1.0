@@ -113,7 +113,7 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '3.5',
+  VERSION: '3.6',
   FAV_HOLD_MS: 600,
   SHEET_GIDS: [0, 1661746358, 516518280, 668276719],  // Tabs: generally, Eddie, Paul, Anni. Neue Tabs: Nummer (gid) hier eintragen,
   CLEAN_START: '2026-12-17a',
@@ -234,7 +234,8 @@ function drawTarget(wrong){
 }
 function press(ch,btn){
   if(locked) return;
-  if(ch===cur.text[typed.length]){ typed+=ch; drawTarget(); check(); }
+  const want=cur.text[typed.length];
+  if(want!==undefined && ch.toLowerCase()===want.toLowerCase()){ typed+=want; drawTarget(); check(); }
   else { btn.classList.add('bad'); locked=true; setTimeout(()=>{btn.classList.remove('bad'); locked=false;},TR.WRONG_MS); }
 }
 function check(){
@@ -283,7 +284,8 @@ function flyCoins(r,before){
     const v=inp.value;
     if(v.length<=typed.length){ inp.value=typed; return; }   // kein Loeschen noetig
     const next=v.slice(typed.length);
-    if(v.startsWith(typed) && cur.text.startsWith(v)){ typed=v; drawTarget(); check(); }
+    const lv=v.toLowerCase(), lt=cur.text.toLowerCase();
+    if(lt.startsWith(lv)){ typed=cur.text.slice(0,v.length); inp.value=typed; drawTarget(); check(); }
     else { const bad=v.slice(typed.length)[0]; inp.value=typed; locked=true; drawTarget(true); $('tmsg').textContent='✗ '+bad;
       setTimeout(()=>{ locked=false; drawTarget(); $('tmsg').textContent='Tippe den Satz Buchstabe für Buchstabe.'; },TR.WRONG_MS); }
   });

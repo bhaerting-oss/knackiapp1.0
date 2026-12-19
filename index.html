@@ -113,7 +113,7 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '3.6',
+  VERSION: '3.7',
   FAV_HOLD_MS: 600,
   SHEET_GIDS: [0, 1661746358, 516518280, 668276719],  // Tabs: generally, Eddie, Paul, Anni. Neue Tabs: Nummer (gid) hier eintragen,
   CLEAN_START: '2026-12-17a',
@@ -410,6 +410,7 @@ function render(){
   const app=document.getElementById('app'); app.innerHTML='';
   const bar=document.getElementById('tagbar'); bar.innerHTML='';
   const home=el('button','tag home'+(view==='start'?' on':''),'Start'); home.onclick=()=>{view='start';render();window.scrollTo(0,0)}; bar.appendChild(home);
+  const favB=el('button','tag home'+(view==='__fav'?' on':''),'Favoriten'); favB.onclick=()=>{view='__fav';render();window.scrollTo(0,0)}; bar.appendChild(favB);
   TAGS.forEach(t=>{ const b=el('button','tag'+(view===t?' on':''),t); b.onclick=()=>{view=t;render();window.scrollTo(0,0)}; bar.appendChild(b); });
   const ub=el('button','tag upd',updLabel); ub.id='updbtn'; ub.onclick=()=>loadSheet(true); bar.appendChild(ub);
   const pins=SENT.filter(s=>s.prio==='pin');
@@ -424,6 +425,11 @@ function render(){
     top.forEach(x=>app.appendChild(sentenceCard(x)));
     const others=rest.filter(x=>!top.includes(x)).sort((a,b)=>a.text.localeCompare(b.text,'de'));
     if(others.length){ app.appendChild(el('h2',null,'Alle')); others.forEach(x=>app.appendChild(sentenceCard(x))); }
+  } else if(view==='__fav'){
+    app.appendChild(el('h2',null,'Favoriten'));
+    const fl=favList(SENT.filter(x=>x.prio!=='pin'));
+    if(!fl.length) app.appendChild(el('div','empty','Noch keine Favoriten. Lange auf einen Satz drücken oder ☆ antippen.'));
+    fl.forEach(x=>app.appendChild(sentenceCard(x)));
   } else {
     app.appendChild(el('h2',null,view));
     const list=SENT.filter(s=>s.tags.includes(view) && s.prio!=='pin');

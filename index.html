@@ -90,6 +90,12 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 #stats .row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px;font-size:18px;gap:10px}
 #stats .row b{font-size:24px;white-space:nowrap}
 #stats .sub{color:var(--muted);font-size:13px}
+#stats .acct{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+#stats .arow{font-size:19px;font-weight:700;margin-bottom:4px}
+#stats .ainp{display:block;width:100%;box-sizing:border-box;font-size:22px;padding:12px;margin:8px 0;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#stats .abtn{font-size:20px;font-weight:700;padding:14px 18px;margin:8px 8px 0 0;border:2px solid var(--accent2);background:var(--accent2);color:#fff;border-radius:12px}
+#stats .abtn.ghost{background:var(--card);color:var(--ink)}
+#stats .amsg{color:#b3261e;font-size:15px;min-height:18px;margin-top:4px}
 </style>
 </head>
 <body class="nosel">
@@ -113,7 +119,9 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '3.7',
+  VERSION: '3.9',
+  SYNC_URL: 'https://script.google.com/macros/s/AKfycby8lsbrYgDTYAMQhmZUTKqi6xaq8bDfMF0t33MGyd75_550kPTu-EPS5QWOBwiiMSVELw/exec',         // Apps-Script-Web-App-Adresse (leer = Konto/Sync aus)
+  SYNC_KEY: 'nXhLX4FZXBe93cNBHo1hpV_FBncpdozY',
   FAV_HOLD_MS: 600,
   SHEET_GIDS: [0, 1661746358, 516518280, 668276719],  // Tabs: generally, Eddie, Paul, Anni. Neue Tabs: Nummer (gid) hier eintragen,
   CLEAN_START: '2026-12-17a',
@@ -190,6 +198,7 @@ function openStats(){
   row('Tage in Folge aktiv',streakDays());
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
   row('Lieblingssatz',top?top[1]+'x':'-',top?top[0]:'Noch nichts kopiert');
+  accountBox(l);
   document.getElementById('stats').style.display='flex'; document.body.style.overflow='hidden';
 }
 (function(){
@@ -199,7 +208,7 @@ function openStats(){
 })();
 
 /* ============ TRAINING (Beta) ============ */
-const TR = { PER_CHARS:15, MIN:1, MAX:5, L2_MULT:2, WRONG_MS:450 };
+const TR = { PER_CHARS:8, MIN:1, MAX:4, L2_MULT:2, WRONG_MS:450 };
 let kronen = 0; try{ kronen = parseInt(localStorage.getItem('sh1_kronen')||'0',10)||0; }catch(e){}
 function saveK(){ try{localStorage.setItem('sh1_kronen',String(kronen));}catch(e){} showK(); }
 function showK(n){ if(n==null) n=kronen; const t='🪙 '+n+(n===1?' Krone':' Kronen'); ['kr','kr2'].forEach(i=>{const e=document.getElementById(i); if(e) e.textContent=t;}); }
@@ -247,6 +256,7 @@ function check(){
   $('winsub').textContent= isPin ? '' : 'Level '+level+(level===2?' (doppelt)':'');
   $('win').style.display='block';
   if(pend) flyCoins(pend[0],pend[1]);
+  scheduleSync();
 }
 
 function flyCoins(r,before){
@@ -412,7 +422,7 @@ function render(){
   const home=el('button','tag home'+(view==='start'?' on':''),'Start'); home.onclick=()=>{view='start';render();window.scrollTo(0,0)}; bar.appendChild(home);
   const favB=el('button','tag home'+(view==='__fav'?' on':''),'Favoriten'); favB.onclick=()=>{view='__fav';render();window.scrollTo(0,0)}; bar.appendChild(favB);
   TAGS.forEach(t=>{ const b=el('button','tag'+(view===t?' on':''),t); b.onclick=()=>{view=t;render();window.scrollTo(0,0)}; bar.appendChild(b); });
-  const ub=el('button','tag upd',updLabel); ub.id='updbtn'; ub.onclick=()=>loadSheet(true); bar.appendChild(ub);
+  const ub=el('button','tag upd',updLabel); ub.id='updbtn'; ub.onclick=()=>{ loadSheet(true); doSync(); }; bar.appendChild(ub);
   const pins=SENT.filter(s=>s.prio==='pin');
   if(pins.length){ const g=el('div','yn'); pins.forEach(s=>g.appendChild(sentenceCard(s,{pin:true}))); app.appendChild(g); }
   if(view==='start'){
@@ -446,7 +456,9 @@ try{
   if(m){ localStorage.setItem('sh1_url', decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname+location.search); }
   SHEET_URL = localStorage.getItem('sh1_url') || SHEET_URL;
 }catch(e){}
-function setStatus(t){ const e=document.getElementById('status'); if(e) e.textContent='v'+SETTINGS.VERSION+' · '+t; }
+let lastStatus='', cloud='';
+function paintStatus(){ const e=document.getElementById('status'); if(e) e.textContent='v'+SETTINGS.VERSION+' · '+lastStatus+cloud; }
+function setStatus(t){ lastStatus=t; paintStatus(); }
 function setUpd(t,reset){ updLabel=t; const b=document.getElementById('updbtn'); if(b) b.textContent=t;
   clearTimeout(updTimer); if(reset) updTimer=setTimeout(()=>setUpd('Inhalt aktualisieren'),3500); }
 function tabUrl(g){ return SHEET_URL.replace(/gid=\d+/,'gid='+g); }
@@ -481,6 +493,113 @@ function loadSheet(manual){
     } else { setStatus('Sheet leer'); if(manual) setUpd('Sheet ist leer',true); }
   });
 }
+/* ============ KONTO & SYNC (v3.9) ============ */
+/*SYNC_CORE_START*/
+function emptyState(){ return {kronen:0,stats:{earned:0,e1:0,e2:0,tr1:0,tr2:0,copies:0,days:{}},counts:{},favs:[]}; }
+function num(x){ x=Number(x); return isFinite(x)?x:0; }
+function diffState(a,b){
+  const d={kronen:num(a.kronen)-num(b.kronen),stats:{days:{}},counts:{},favAdd:[],favDel:[]};
+  ['earned','e1','e2','tr1','tr2','copies'].forEach(function(k){ d.stats[k]=num(a.stats[k])-num(b.stats[k]); });
+  Object.keys(a.stats.days||{}).forEach(function(day){
+    const x=a.stats.days[day], y=(b.stats.days||{})[day]||{};
+    const r={tr:num(x.tr)-num(y.tr),kr:num(x.kr)-num(y.kr),cp:num(x.cp)-num(y.cp)};
+    if(r.tr||r.kr||r.cp) d.stats.days[day]=r;
+  });
+  Object.keys(a.counts||{}).forEach(function(k){ const v=num(a.counts[k])-num((b.counts||{})[k]); if(v) d.counts[k]=v; });
+  d.favAdd=(a.favs||[]).filter(function(k){ return (b.favs||[]).indexOf(k)<0; });
+  d.favDel=(b.favs||[]).filter(function(k){ return (a.favs||[]).indexOf(k)<0; });
+  return d;
+}
+function applyDelta(s,d){
+  const n={kronen:Math.max(0,Math.round(num(s.kronen)+num(d.kronen))),stats:{days:{}},counts:{},favs:[]};
+  ['earned','e1','e2','tr1','tr2','copies'].forEach(function(k){ n.stats[k]=Math.max(0,Math.round(num((s.stats||{})[k])+num(((d.stats)||{})[k]))); });
+  const days={}; const sd=(s.stats||{}).days||{}, dd=((d.stats)||{}).days||{};
+  Object.keys(sd).forEach(function(k){ days[k]={tr:num(sd[k].tr),kr:num(sd[k].kr),cp:num(sd[k].cp)}; });
+  Object.keys(dd).forEach(function(k){ const o=days[k]||(days[k]={tr:0,kr:0,cp:0}); o.tr=Math.max(0,o.tr+num(dd[k].tr)); o.kr=Math.max(0,o.kr+num(dd[k].kr)); o.cp=Math.max(0,o.cp+num(dd[k].cp)); });
+  Object.keys(days).sort().slice(-400).forEach(function(k){ n.stats.days[k]=days[k]; });
+  const c=s.counts||{}; Object.keys(c).forEach(function(k){ n.counts[k]=num(c[k]); });
+  const dc=d.counts||{}; Object.keys(dc).forEach(function(k){ const v=Math.round(num(n.counts[k])+num(dc[k])); if(v>0) n.counts[k]=v; else delete n.counts[k]; });
+  const fav={}; (s.favs||[]).forEach(function(k){ fav[k]=1; });
+  (d.favAdd||[]).forEach(function(k){ fav[String(k)]=1; }); (d.favDel||[]).forEach(function(k){ delete fav[String(k)]; });
+  n.favs=Object.keys(fav);
+  return n;
+}
+function normName(x){ x=String(x||'').trim().replace(/\s+/g,' ').toUpperCase(); return /^[A-Z0-9ÄÖÜß _-]{2,20}$/.test(x)?x:''; }
+/*SYNC_CORE_END*/
+const LSA='sh1_acct';
+let acct=null; try{ acct=JSON.parse(localStorage.getItem(LSA)||'null'); }catch(e){ acct=null; }
+let syncing=false, lastTry=0, syncTimer=null;
+const SYNC_ON=()=>!!(SETTINGS.SYNC_URL && SETTINGS.SYNC_KEY);
+function jget(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?def:v; }catch(e){ return def; } }
+function jset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function localState(){ return {kronen:kronen,stats:JSON.parse(JSON.stringify(stats)),counts:Object.assign({},counts),favs:favs.slice()}; }
+function installState(s){
+  kronen=s.kronen; try{localStorage.setItem('sh1_kronen',String(kronen));}catch(e){}
+  stats=s.stats; stats.days=stats.days||{}; saveStats();
+  counts=s.counts; saveCounts(); favs=s.favs; saveFavs(); showK();
+}
+function setCloud(c){ cloud=c; paintStatus(); }
+async function doSync(kind){
+  if(!SYNC_ON()||!acct) return {ok:false,err:'off'};
+  if(syncing) return {ok:false,err:'busy'};
+  syncing=true; lastTry=Date.now(); setCloud(' · ☁…');
+  try{
+    const nk='sh1_base_'+acct.name, pk='sh1_pend_'+acct.name;
+    const B=jget(nk,null)||emptyState();
+    let P=jget(pk,null);
+    if(!P){ const d=diffState(localState(),B); P={rid:Math.random().toString(36).slice(2)+Date.now().toString(36),delta:d,Bp:applyDelta(B,d)}; jset(pk,P); }
+    const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),20000);
+    const r=await fetch(SETTINGS.SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:kind||'sync',key:SETTINGS.SYNC_KEY,name:acct.name,pin:acct.pin,rid:P.rid,delta:P.delta}),signal:ctl.signal});
+    clearTimeout(to);
+    const j=await r.json();
+    if(!j.ok){ setCloud(' · ☁✗'); return j; }
+    const extra=diffState(localState(),P.Bp);
+    installState(applyDelta(j.state,extra));
+    jset(nk,j.state); try{localStorage.removeItem(pk);}catch(e){}
+    jset('sh1_lastsync_'+acct.name,Date.now());
+    setCloud(' · ☁✓'); render();
+    return {ok:true};
+  }catch(e){ setCloud(' · ☁✗'); return {ok:false,err:'net'}; }
+  finally{ syncing=false; }
+}
+function scheduleSync(){ if(!SYNC_ON()||!acct) return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>doSync(),4000); }
+const SYNC_MSG={bad_key:'Verbindung nicht erlaubt',bad_name:'Name: 2 bis 20 Zeichen, Buchstaben oder Zahlen',bad_pin_format:'Die Zahl muss genau 4 Ziffern haben',
+  no_user:'Diesen Namen gibt es noch nicht. Tippe auf "Neues Konto".',exists:'Diesen Namen gibt es schon. Tippe auf "Anmelden".',
+  wrong_pin:'Name oder Zahl stimmt nicht',net:'Kein Internet, bitte später nochmal',error:'Fehler, bitte später nochmal',off:'Nicht eingerichtet'};
+function fmtTime(t){ const d=new Date(t); return d.getDate()+'.'+(d.getMonth()+1)+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function accountBox(l){
+  if(!SYNC_ON()) return;
+  l.appendChild(el('h2',null,'Konto'));
+  const box=el('div','acct'); l.appendChild(box);
+  const msg=el('div','amsg');
+  const btn=(t,f,cls)=>{ const b=el('button','abtn'+(cls?' '+cls:''),t); b.onclick=f; return b; };
+  if(acct){
+    box.appendChild(el('div','arow','☁ Angemeldet als '+acct.name));
+    const ls=jget('sh1_lastsync_'+acct.name,0);
+    box.appendChild(el('div','sub',ls?'Zuletzt abgeglichen: '+fmtTime(ls):'Noch nicht abgeglichen'));
+    box.appendChild(msg);
+    box.appendChild(btn('Jetzt abgleichen',async()=>{ msg.textContent='Gleicht ab ...'; const r=await doSync(); if(r.ok) openStats(); else msg.textContent=r.err==='locked'?'Gesperrt, bitte in '+r.wait+' Min. nochmal':(SYNC_MSG[r.err]||'Fehler'); }));
+    box.appendChild(btn('Abmelden',()=>{ acct=null; try{localStorage.removeItem(LSA);}catch(e){} setCloud(''); openStats(); },'ghost'));
+  } else {
+    const n=el('input','ainp'); n.placeholder='Name'; n.autocomplete='off'; n.autocapitalize='characters'; n.maxLength=20;
+    const p=el('input','ainp'); p.placeholder='4 Ziffern'; p.type='tel'; p.maxLength=4; p.inputMode='numeric'; p.autocomplete='off';
+    box.appendChild(n); box.appendChild(p); box.appendChild(msg);
+    const go=async(kind)=>{
+      const name=normName(n.value); const pin=String(p.value||'').trim();
+      if(!name){ msg.textContent=SYNC_MSG.bad_name; return; }
+      if(!/^\d{4}$/.test(pin)){ msg.textContent=SYNC_MSG.bad_pin_format; return; }
+      acct={name:name,pin:pin}; msg.textContent='Verbindet ...';
+      const r=await doSync(kind);
+      if(r.ok){ jset(LSA,acct); openStats(); }
+      else { acct=null; msg.textContent=r.err==='locked'?'Gesperrt, bitte in '+r.wait+' Min. nochmal':(SYNC_MSG[r.err]||'Fehler'); }
+    };
+    box.appendChild(btn('Anmelden',()=>go('sync')));
+    box.appendChild(btn('Neues Konto',()=>go('create'),'ghost'));
+  }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && acct && Date.now()-lastTry>60000) doSync(); });
+if(acct) setTimeout(()=>doSync(),1500);
+
 setStatus(SHEET_URL?'Sheet lädt ...':'kein Sheet-Link');
 loadSheet(false);
 </script>

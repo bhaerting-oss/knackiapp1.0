@@ -42,6 +42,32 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .tag.on{background:var(--accent);color:#fff}
 .tag.home{border-color:var(--accent2)}
 .tag.home.on{background:var(--accent2);color:#1b1f23}
+#ach{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,12,20,.78);padding:18px}
+#achbox{position:relative;width:100%;max-width:400px;text-align:center;border-radius:26px;padding:26px 20px 20px;background:linear-gradient(160deg,#fff7d6,#ffe08a 55%,#f3b53c);color:#3b2a05;box-shadow:0 0 0 4px #fff6,0 20px 60px #000a;overflow:hidden;animation:achpop .6s cubic-bezier(.2,1.4,.4,1)}
+#achbox:before{content:'';position:absolute;left:50%;top:38%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(255,255,255,.28) 0 8deg,transparent 8deg 24deg);animation:achspin 18s linear infinite;pointer-events:none}
+#achbox>*{position:relative}
+@keyframes achpop{0%{transform:scale(.4) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes achspin{to{transform:rotate(360deg)}}
+@keyframes achbounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.06)}}
+#acht0{font-size:15px;font-weight:900;letter-spacing:.2em;color:#8a5a00}
+#achico{font-size:110px;line-height:1.1;margin:8px 0 2px;animation:achbounce 1.8s ease-in-out infinite;filter:drop-shadow(0 6px 10px #0004)}
+#acht{font-size:30px;font-weight:900;line-height:1.1}
+#achx{font-size:18px;margin:8px 0 4px;font-weight:600}
+#achd{font-size:13px;opacity:.7;margin-bottom:14px}
+#ach .bt{display:flex;gap:10px}
+#ach .bt button{flex:1;border:0;border-radius:14px;padding:15px 8px;font-size:19px;font-weight:800;cursor:pointer}
+#achshare{background:#2f6f8f;color:#fff}
+#achok{background:#fff;color:#3b2a05;border:2px solid #3b2a05!important}
+#ach .cf{position:absolute;left:50%;top:40%;line-height:1;pointer-events:none;z-index:2}
+.achh{margin:18px 0 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.achrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0}
+.achrow .i{font-size:34px;width:46px;text-align:center}
+.achrow .n{font-weight:800;font-size:17px}
+.achrow .s{font-size:13px;color:var(--muted)}
+.achrow.on{border-color:#e8a317;background:#fff8e1;cursor:pointer}
+.achrow.off .i{filter:grayscale(1);opacity:.35}
+.achrow.off .n{color:var(--muted)}
+.achrow .go{margin-left:auto;font-size:13px;font-weight:800;color:#2f6f8f}
 #overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:10;pointer-events:none}
 #overlay .box{background:var(--ok);color:#fff;font-size:44px;font-weight:800;padding:28px 44px;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #overlay.err .box{background:#b45309;font-size:26px}
@@ -199,6 +225,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 <input id="tin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" style="display:none">
 <div id="win"><div class="big" id="wintxt"></div><div id="winsub"></div><button id="again">Nochmal</button><button id="done">Fertig</button></div></div>
 <nav id="tagbar"></nav>
+<div id="ach"><div id="achbox"><div id="acht0">ERFOLG FREIGESCHALTET</div><div id="achico"></div><div id="acht"></div><div id="achx"></div><div id="achd"></div><div class="bt"><button id="achshare">Teilen</button><button id="achok">Weiter</button></div></div></div>
 <div id="favpop"><div class="box"><div class="q" id="favq"></div><div class="st" id="favs"></div><div class="bt"><button id="favno">Nein</button><button class="yes" id="favyes">Ja</button></div></div></div>
 <div id="overlay"><div class="box" id="obox">Kopiert ✓</div></div>
 
@@ -217,7 +244,7 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '4.5',
+  VERSION: '4.7',
   SYNC_URL: 'https://script.google.com/macros/s/AKfycby8lsbrYgDTYAMQhmZUTKqi6xaq8bDfMF0t33MGyd75_550kPTu-EPS5QWOBwiiMSVELw/exec',         // Apps-Script-Web-App-Adresse (leer = Konto/Sync aus)
   SYNC_KEY: 'nXhLX4FZXBe93cNBHo1hpV_FBncpdozY',
   FAV_HOLD_MS: 600,
@@ -278,7 +305,7 @@ stats.days=stats.days||{};
 function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function dayRec(){ const t=today(); return stats.days[t]||(stats.days[t]={tr:0,kr:0,cp:0}); }
 function saveStats(){ try{localStorage.setItem(LSST,JSON.stringify(stats));}catch(e){} }
-function statCopy(){ stats.copies++; dayRec().cp++; saveStats(); }
+function statCopy(){ stats.copies++; dayRec().cp++; saveStats(); try{checkAch(1500);}catch(e){} }
 function statTrain(level,reward){ stats['tr'+level]++; stats['e'+level]+=reward; stats.earned+=reward; const d=dayRec(); d.tr++; d.kr+=reward; saveStats(); }
 function streakDays(){ let n=0; const d=new Date(); for(;;){ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const r=stats.days[k]; if(r&&(r.tr||r.cp)){ n++; d.setDate(d.getDate()-1); } else if(n===0 && k===today()){ d.setDate(d.getDate()-1); } else break; } return n; }
 function fischbuchBox(l){
@@ -329,6 +356,7 @@ function openStats(){
   row('Tage in Folge aktiv',streakDays());
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
   row('Lieblingssatz',top?top[1]+'x':'-',top?top[0]:'Noch nichts kopiert');
+  try{ achBox(l); }catch(e){}
   fischbuchBox(l);
   accountBox(l);
   document.getElementById('stats').style.display='flex'; document.body.style.overflow='hidden';
@@ -382,7 +410,7 @@ function check(){
   if(typed!==cur.text) return;
   locked=true; $('tin').blur();
   let r=0, pend=null;
-  if(!isPin){ r=baseReward(cur.text.length)*(level===2?TR.L2_MULT:1); const before=kronen; kronen+=r; try{localStorage.setItem('sh1_kronen',String(kronen));}catch(e){} statTrain(level,r); showK(before); pend=[r,before]; }
+  if(!isPin){ r=baseReward(cur.text.length)*(level===2?TR.L2_MULT:1); const before=kronen; kronen+=r; try{localStorage.setItem('sh1_kronen',String(kronen));}catch(e){} statTrain(level,r); showK(before); pend=[r,before]; try{checkAch(1500);}catch(e){} }
   $('wintxt').textContent= isPin ? 'Richtig ✓' : '+'+r+(r===1?' Krone':' Kronen');
   $('winsub').textContent= isPin ? '' : 'Level '+level+(level===2?' (doppelt)':'');
   $('win').style.display='block';
@@ -703,7 +731,7 @@ function installState(s){
   worms=Math.max(0,Math.round(Number(s.worms)||0)); try{localStorage.setItem('sh1_worms',String(worms));}catch(e){} if(typeof showW==='function') showW();
   book=s.book&&typeof s.book==='object'?s.book:{}; try{localStorage.setItem('sh1_book',JSON.stringify(book));}catch(e){}
   stats=s.stats; stats.days=stats.days||{}; saveStats();
-  counts=s.counts; saveCounts(); favs=s.favs; saveFavs(); showK();
+  counts=s.counts; saveCounts(); favs=s.favs; saveFavs(); showK(); try{checkAch(0,true);}catch(e){}
 }
 function setCloud(c){ cloud=c; paintStatus(); }
 async function doSync(kind){
@@ -956,7 +984,7 @@ showW();
           book[L.id]={n:1,best:grams,date:today()}; saveBook(); scheduleSync();
           g('frimg').src=L.image; g('frt').textContent=L.name; setStar(4);
           g('frs').textContent=grams+' g'; g('frs').className='w'; g('frnew').style.display='block';
-          g('fres').style.display='flex'; return;
+          g('fres').style.display='flex'; try{checkAch(2800);}catch(e){} return;
         }
         const f=pickFrom(FISH_CATALOG); const k=f.skew||FISH.WEIGHT_SKEW||1;
         const n=f.images.length, u=Math.random();
@@ -973,7 +1001,7 @@ showW();
         if(isRec){ recordFx(); }
       }
     } else { const mi=FISH_MISS.images[Math.floor(Math.random()*FISH_MISS.images.length)]; g('frimg').src=mi; g('frt').textContent=FISH_MISS.name; g('frs').textContent=FISH_MISS.text; }
-    g('fres').style.display='flex';
+    g('fres').style.display='flex'; try{checkAch(2800);}catch(e){}
   }
   function setStar(q){
     const w=g('frwrap'), st=g('frstage'), s=g('frstars'), tg=g('frtag'), fl=g('frflash');
@@ -1030,7 +1058,100 @@ showW();
   window.openFish=openFish; window.openShop=openShop;
 })();
 
+/* ============ ERFOLGE ============ */
+const ACH_DIV=Math.max(1,parseInt((location.search.match(/achdiv=(\d+)/)||[])[1]||'1',10)||1);
+const ACH=[];
+(function(){
+  const T=[50,100,250,500,750], ic=['🥉','🥈','🥇','🏆','👑'];
+  const tot=()=>stats.tr1+stats.tr2;
+  ACH.push({id:'tr_1',icon:'🎉',title:'Erstes Training!',text:'Dein erstes Training geschafft!',ok:()=>tot()>=1,prog:()=>[Math.min(1,tot()),1]});
+  T.forEach((n,i)=>{ const m=Math.max(1,Math.round(n/ACH_DIV)); ACH.push({id:'tr_'+n,icon:ic[i],title:n+' Trainings',text:'Du hast '+n+' Trainings geschafft!',ok:()=>tot()>=m,prog:()=>[tot(),m]}); });
+  T.forEach((n,i)=>{ const m=Math.max(1,Math.round(n/ACH_DIV)); ACH.push({id:'l2_'+n,icon:ic[i],title:n+' Trainings Level 2',text:n+' Trainings auf Level 2 geschafft!',ok:()=>stats.tr2>=m,prog:()=>[stats.tr2,m]}); });
+  const got=id=>book[id]&&book[id].n>0;
+  ACH.push({id:'fish_all',icon:'🐟',title:'Alle Fische',text:'Von jeder Fischart einen gefangen!',ok:()=>FISH_CATALOG.every(f=>got(f.id)),prog:()=>[FISH_CATALOG.filter(f=>got(f.id)).length,FISH_CATALOG.length]});
+  ACH.push({id:'leg_1',icon:'🌈',title:'Legendär!',text:'Einen legendären Fisch gefangen!',ok:()=>FISH_LEGEND.some(f=>got(f.id)),prog:()=>[FISH_LEGEND.filter(f=>got(f.id)).length,1]});
+  ACH.push({id:'leg_all',icon:'🔱',title:'Legendenjäger',text:'Alle '+FISH_LEGEND.length+' legendären Fische gefangen!',ok:()=>FISH_LEGEND.every(f=>got(f.id)),prog:()=>[FISH_LEGEND.filter(f=>got(f.id)).length,FISH_LEGEND.length]});
+  const st=k=>FISH_CATALOG.reduce((a,f)=>a+((book[f.id]||{})[k]||0),0);
+  ACH.push({id:'star_1',icon:'⭐',title:'Erster Stern',text:'Einen Fisch mit Stern gefangen!',ok:()=>st('s1')+st('s2')+st('s3')>0,prog:()=>[Math.min(1,st('s1')+st('s2')+st('s3')),1]});
+  ACH.push({id:'star_3',icon:'🌟',title:'Goldstern',text:'Einen Gold-Fisch gefangen!',ok:()=>st('s3')>0,prog:()=>[Math.min(1,st('s3')),1]});
+  [3,7].forEach(n=>ACH.push({id:'streak_'+n,icon:n===3?'🔥':'☄️',title:n+' Tage in Folge',text:n+' Tage in Folge aktiv gewesen!',ok:()=>streakDays()>=n,prog:()=>[Math.min(n,streakDays()),n]}));
+  [500,1000].forEach((n,i)=>{ const m=Math.max(1,Math.round(n/ACH_DIV)); ACH.push({id:'kr_'+n,icon:i?'💎':'💰',title:n+' Kronen verdient',text:'Insgesamt '+n+' Kronen verdient!',ok:()=>stats.earned>=m,prog:()=>[Math.min(m,stats.earned),m]}); });
+})();
+let achQueue=[], achShowing=false, achBlobP=null, achCur=null;
+function achSeen(){ return jget('sh1_ach',null); }
+function checkAch(delay,silent){
+  let seen=achSeen(); const first=seen===null; if(first) seen={};
+  const fresh=[];
+  ACH.forEach(a=>{ let ok=false; try{ ok=a.ok(); }catch(e){} if(!seen[a.id] && ok){ seen[a.id]=today(); fresh.push(a); } });
+  jset('sh1_ach',seen);
+  if(first||silent||!fresh.length) return;
+  fresh.forEach(a=>achQueue.push(a)); setTimeout(achNext,delay||1200);
+}
+function achNext(){ if(achShowing||!achQueue.length) return; achCard(achQueue.shift(),true); }
+function achCard(a,isNew){
+  achShowing=true; achCur=a; const seen=achSeen()||{}; const d=seen[a.id]||today();
+  const g=id=>document.getElementById(id);
+  g('achico').textContent=a.icon; g('acht').textContent=a.title; g('achx').textContent=a.text; g('achd').textContent=fmtDay(d);
+  g('acht0').textContent=isNew?'ERFOLG FREIGESCHALTET':'ERFOLG';
+  const o=g('ach'); o.style.display='flex'; const bx=g('achbox'); bx.style.animation='none'; void bx.offsetWidth; bx.style.animation='';
+  bx.querySelectorAll('.cf').forEach(e=>e.remove());
+  if(isNew){
+    const cols=['#ffd400','#ff7a18','#f107a3','#2de2e6','#7bff6b','#fff'];
+    for(let k=0;k<34;k++){ const c=document.createElement('i'); c.className='cf'; c.textContent=k%3?'✦':'★'; c.style.fontStyle='normal'; c.style.color=cols[k%cols.length]; c.style.fontSize=(12+Math.random()*18)+'px'; bx.appendChild(c);
+      const an=Math.random()*Math.PI*2, dist=90+Math.random()*190;
+      c.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(an)*dist+'px),calc(-50% + '+Math.sin(an)*dist+'px)) scale(1.2) rotate('+(Math.random()*400-200)+'deg)',opacity:1,offset:.5},{transform:'translate(calc(-50% + '+Math.cos(an)*dist*1.2+'px),calc(-50% + '+(Math.sin(an)*dist*1.2+60)+'px)) scale(.6)',opacity:0}],{duration:1400+Math.random()*900,delay:200+Math.random()*300,fill:'forwards',easing:'ease-out'}); }
+    if(navigator.vibrate){ try{navigator.vibrate([40,30,80]);}catch(e){} }
+  }
+  achBlobP=achImage(a,d);
+}
+function achWrap(x,text,maxW){ const w=text.split(' '); const lines=[]; let l=''; w.forEach(t=>{ const tt=l?l+' '+t:t; if(x.measureText(tt).width>maxW && l){ lines.push(l); l=t; } else l=tt; }); if(l) lines.push(l); return lines; }
+function achImage(a,d){
+  return new Promise(res=>{
+    try{
+      const W=1080,H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+      const bg=x.createLinearGradient(0,0,W,H); bg.addColorStop(0,'#fff7d6'); bg.addColorStop(.55,'#ffe08a'); bg.addColorStop(1,'#f3b53c'); x.fillStyle=bg; x.fillRect(0,0,W,H);
+      x.save(); x.translate(W/2,H*0.42); for(let i=0;i<20;i++){ x.rotate(Math.PI/10); x.fillStyle='rgba(255,255,255,.22)'; x.beginPath(); x.moveTo(0,0); x.lineTo(1200,-90); x.lineTo(1200,90); x.closePath(); x.fill(); } x.restore();
+      x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=16; x.strokeRect(30,30,W-60,H-60);
+      x.textAlign='center'; x.fillStyle='#8a5a00'; x.font='800 46px system-ui,Segoe UI,Arial,sans-serif'; x.fillText('ERFOLG FREIGESCHALTET',W/2,170);
+      x.font='400 380px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle='#000'; x.shadowColor='rgba(0,0,0,.3)'; x.shadowBlur=30; x.shadowOffsetY=14; x.fillText(a.icon,W/2,640); x.shadowColor='transparent';
+      x.fillStyle='#3b2a05'; x.font='900 104px system-ui,Segoe UI,Arial,sans-serif'; const tl=achWrap(x,a.title,W-160); tl.forEach((t,i)=>x.fillText(t,W/2,830+i*112));
+      const y2=830+tl.length*112+20; x.font='600 54px system-ui,Segoe UI,Arial,sans-serif'; achWrap(x,a.text,W-200).forEach((t,i)=>x.fillText(t,W/2,y2+i*68));
+      x.fillStyle='rgba(59,42,5,.7)'; x.font='600 40px system-ui,Segoe UI,Arial,sans-serif'; x.fillText(fmtDay(d)+'  ·  Meine Sätze',W/2,H-90);
+      c.toBlob(b=>res(b),'image/png');
+    }catch(e){ res(null); }
+  });
+}
+function achShare(){
+  const a=achCur; if(!a||!achBlobP) return;
+  const name='erfolg-'+a.id+'.png';
+  const go=async(blob)=>{
+    if(!blob) return;
+    const file=new File([blob],name,{type:'image/png'});
+    try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:a.title,text:a.title+' - '+a.text}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+    const u=URL.createObjectURL(blob), l=document.createElement('a'); l.href=u; l.download=name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000);
+  };
+  achBlobP.then(go);
+}
+(function(){
+  document.getElementById('achshare').onclick=achShare;
+  document.getElementById('achok').onclick=()=>{ document.getElementById('ach').style.display='none'; achShowing=false; achCur=null; setTimeout(achNext,350); };
+})();
+function achBox(l){
+  const seen=achSeen()||{}; let n=0;
+  const rows=ACH.map(a=>{ let ok=false; try{ ok=a.ok(); }catch(e){} const on=!!seen[a.id]||ok; if(on) n++; return [a,on]; });
+  l.appendChild(el('h2',null,'🏆 Erfolge ('+n+'/'+ACH.length+')'));
+  rows.forEach(([a,on])=>{
+    const r=el('div','achrow '+(on?'on':'off')); r.appendChild(el('div','i',a.icon));
+    const t=el('div'); t.appendChild(el('div','n',a.title));
+    let sub=a.text; if(!on){ try{ const p=a.prog(); sub=p[0]+' / '+p[1]; }catch(e){ sub='noch nicht erreicht'; } }
+    t.appendChild(el('div','s',sub)); r.appendChild(t);
+    if(on){ r.appendChild(el('div','go','Teilen')); r.onclick=()=>achCard(a,false); }
+    l.appendChild(r);
+  });
+}
+
 setStatus(SHEET_URL?'Sheet lädt ...':'kein Sheet-Link');
+try{ checkAch(1500); }catch(e){}
 loadSheet(false);
 </script>
 </body>

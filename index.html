@@ -244,7 +244,7 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '4.7',
+  VERSION: '4.8',
   SYNC_URL: 'https://script.google.com/macros/s/AKfycby8lsbrYgDTYAMQhmZUTKqi6xaq8bDfMF0t33MGyd75_550kPTu-EPS5QWOBwiiMSVELw/exec',         // Apps-Script-Web-App-Adresse (leer = Konto/Sync aus)
   SYNC_KEY: 'nXhLX4FZXBe93cNBHo1hpV_FBncpdozY',
   FAV_HOLD_MS: 600,
@@ -764,6 +764,17 @@ const SYNC_MSG={bad_key:'Verbindung nicht erlaubt',bad_name:'Name: 2 bis 20 Zeic
   no_user:'Diesen Namen gibt es noch nicht. Tippe auf "Neues Konto".',exists:'Diesen Namen gibt es schon. Tippe auf "Anmelden".',
   wrong_pin:'Name oder Zahl stimmt nicht',net:'Kein Internet, bitte später nochmal',error:'Fehler, bitte später nochmal',off:'Nicht eingerichtet'};
 function fmtTime(t){ const d=new Date(t); return d.getDate()+'.'+(d.getMonth()+1)+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function wipeForSwitch(){
+  const snap={st:localState(),ach:null,keys:{}};
+  try{ snap.ach=localStorage.getItem('sh1_ach'); }catch(e){}
+  try{ Object.keys(localStorage).forEach(k=>{ if(/^sh1_(base|pend|lastsync)_/.test(k)){ snap.keys[k]=localStorage.getItem(k); localStorage.removeItem(k); } }); localStorage.removeItem('sh1_ach'); }catch(e){}
+  installState(emptyState());
+  return snap;
+}
+function restoreSwitch(snap){
+  installState(snap.st);
+  try{ if(snap.ach!==null) localStorage.setItem('sh1_ach',snap.ach); Object.keys(snap.keys).forEach(k=>localStorage.setItem(k,snap.keys[k])); }catch(e){}
+}
 function accountBox(l){
   if(!SYNC_ON()) return;
   l.appendChild(el('h2',null,'Konto'));
@@ -776,7 +787,7 @@ function accountBox(l){
     box.appendChild(el('div','sub',ls?'Zuletzt abgeglichen: '+fmtTime(ls):'Noch nicht abgeglichen'));
     box.appendChild(msg);
     box.appendChild(btn('Jetzt abgleichen',async()=>{ msg.textContent='Gleicht ab ...'; const r=await doSync(); if(r.ok) openStats(); else msg.textContent=r.err==='locked'?'Gesperrt, bitte in '+r.wait+' Min. nochmal':(SYNC_MSG[r.err]||'Fehler'); }));
-    box.appendChild(btn('Abmelden',()=>{ acct=null; try{localStorage.removeItem(LSA);}catch(e){} setCloud(''); openStats(); },'ghost'));
+    box.appendChild(btn('Abmelden',async()=>{ msg.textContent='Gleicht ab ...'; const r=await doSync(); if(!r.ok && r.err!=='busy' && !confirm('Konnte nicht abgleichen. Trotzdem abmelden?\nNicht abgeglichene Daten dieses Geräts können verloren gehen.')){ msg.textContent=''; return; } acct=null; try{localStorage.removeItem(LSA);}catch(e){} setCloud(''); openStats(); },'ghost'));
   } else {
     const n=el('input','ainp'); n.placeholder='Name'; n.autocomplete='off'; n.autocapitalize='characters'; n.maxLength=20;
     const p=el('input','ainp'); p.placeholder='4 Ziffern'; p.type='tel'; p.maxLength=4; p.inputMode='numeric'; p.autocomplete='off';
@@ -785,17 +796,19 @@ function accountBox(l){
       const name=normName(n.value); const pin=String(p.value||'').trim();
       if(!name){ msg.textContent=SYNC_MSG.bad_name; return; }
       if(!/^\d{4}$/.test(pin)){ msg.textContent=SYNC_MSG.bad_pin_format; return; }
+      let owner=null; try{ owner=localStorage.getItem('sh1_owner'); }catch(e){}
+      let snap=null; if(owner && owner!==name) snap=wipeForSwitch();
       acct={name:name,pin:pin}; msg.textContent='Verbindet ...';
       const r=await doSync(kind);
-      if(r.ok){ jset(LSA,acct); openStats(); }
-      else { acct=null; msg.textContent=r.err==='locked'?'Gesperrt, bitte in '+r.wait+' Min. nochmal':(SYNC_MSG[r.err]||'Fehler'); }
+      if(r.ok){ jset(LSA,acct); try{localStorage.setItem('sh1_owner',name);}catch(e){} openStats(); }
+      else { acct=null; if(snap) restoreSwitch(snap); msg.textContent=r.err==='locked'?'Gesperrt, bitte in '+r.wait+' Min. nochmal':(SYNC_MSG[r.err]||'Fehler'); }
     };
     box.appendChild(btn('Anmelden',()=>go('sync')));
     box.appendChild(btn('Neues Konto',()=>go('create'),'ghost'));
   }
 }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && acct && Date.now()-lastTry>60000) doSync(); });
-if(acct) setTimeout(()=>doSync(),1500);
+if(acct){ try{ if(!localStorage.getItem('sh1_owner')) localStorage.setItem('sh1_owner',acct.name); }catch(e){} setTimeout(()=>doSync(),1500); }
 
 /* ============ ANGELN + SHOP ============ */
 /* Einstellungen zum Testen: hier aendern */

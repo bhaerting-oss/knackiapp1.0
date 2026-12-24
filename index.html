@@ -124,6 +124,55 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 #shopov .item[disabled]{opacity:.45}
 #shopov .go{width:100%;height:76px;border-radius:18px;border:0;background:var(--accent);color:#fff;font-size:26px;font-weight:800;margin-top:6px}
 #shopov .smsg{min-height:24px;text-align:center;color:#b3261e;font-size:17px;margin:6px 0}
+
+#frs.w{font-size:46px;font-weight:900;color:#ffd400;text-shadow:0 3px 0 #b9770e;animation:wpop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+#frnew{display:none;background:#1f9d55;color:#fff;font-weight:800;font-size:20px;padding:6px 16px;border-radius:999px;margin-bottom:10px;animation:wpop .5s cubic-bezier(.2,1.6,.4,1) both}
+#fres #frimg{display:block;max-height:50vh;max-width:84vw;border-radius:12px}
+#frstage{position:relative;display:inline-block;line-height:0}
+#frwrap{position:relative;display:inline-block;border-radius:16px;overflow:hidden}
+#frwrap.q1,#frwrap.q2,#frwrap.q3{padding:7px;animation:qin .6s cubic-bezier(.2,1.5,.4,1) both,qglow 1.8s .6s ease-in-out infinite}
+#frwrap.q1{--gc:#e0a15c;background:linear-gradient(135deg,#7a3f18,#e0a15c 28%,#a0612a 52%,#f1c28b 74%,#7a3f18)}
+#frwrap.q2{--gc:#dfe9ff;background:linear-gradient(135deg,#6d7783,#f4f7fa 28%,#aab4be 52%,#fff 74%,#6d7783)}
+#frwrap.q3{--gc:#ffc800;padding:8px;background:linear-gradient(135deg,#a86b00,#ffe27a 26%,#d99a00 50%,#fff4b0 74%,#a86b00)}
+@keyframes qin{0%{transform:scale(.5) rotate(-4deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes qglow{0%,100%{box-shadow:0 0 12px 1px var(--gc)}50%{box-shadow:0 0 34px 8px var(--gc)}}
+#frshine{display:none;position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%);transform:translateX(-130%)}
+#frwrap.q1 #frshine,#frwrap.q2 #frshine,#frwrap.q3 #frshine{display:block;animation:qsweep 1.3s .6s ease-in-out 1 both}
+#frwrap.q2 #frshine{animation:qsweep 1.3s .6s ease-in-out 2 both}
+#frwrap.q3 #frshine{animation:qsweep 1.1s .6s ease-in-out infinite both}
+@keyframes qsweep{0%{transform:translateX(-130%)}60%,100%{transform:translateX(130%)}}
+#frstars{position:absolute;left:14px;bottom:12px;display:flex;gap:2px;line-height:1;font-size:36px;pointer-events:none}
+#frstars i{font-style:normal;display:block;color:var(--sc);text-shadow:0 0 0 #000,0 2px 0 var(--sd),0 0 10px #000b;-webkit-text-stroke:1.5px var(--sd);animation:starin .6s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes starin{0%{transform:scale(0) rotate(-200deg);opacity:0}70%{transform:scale(1.5) rotate(15deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+#frstars.q1{--sc:#f0b074;--sd:#6a3510}#frstars.q2{--sc:#eef3f8;--sd:#5b6672}#frstars.q3{--sc:#ffd400;--sd:#8a5a00}
+#frrays{display:none;position:absolute;left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 12%,transparent 66%);mask:radial-gradient(circle,#000 12%,transparent 66%);animation:rspin 9s linear infinite}
+#frstage.q2 #frrays{display:block;background:repeating-conic-gradient(from 0deg,rgba(225,235,255,.45) 0 7deg,transparent 7deg 22deg)}
+#frstage.q3 #frrays{display:block;background:repeating-conic-gradient(from 0deg,rgba(255,206,0,.6) 0 8deg,transparent 8deg 20deg);animation-duration:6s}
+#frwrap,#frtag{z-index:1}
+#frtag{position:absolute;left:0;right:0;top:50%;margin-top:-28px;text-align:center;font-size:54px;font-weight:900;letter-spacing:.06em;line-height:1;pointer-events:none;opacity:0;z-index:3;color:var(--sc);-webkit-text-stroke:2px var(--sd);text-shadow:0 4px 0 var(--sd),0 0 22px var(--sc)}
+#frtag.q1{--sc:#f0b074;--sd:#6a3510}#frtag.q2{--sc:#f4f8fc;--sd:#566270}#frtag.q3{--sc:#ffd400;--sd:#8a5a00}
+#frtag.on{animation:tagpop 1.9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tagpop{0%{transform:scale(0) rotate(-12deg);opacity:0}18%{transform:scale(1.35) rotate(4deg);opacity:1}30%{transform:scale(1) rotate(-2deg)}75%{transform:scale(1);opacity:1}100%{transform:scale(1.15);opacity:0}}
+#frflash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:7;background:radial-gradient(circle at 50% 45%,#fff 0,#ffe27a 30%,rgba(255,200,0,0) 70%)}
+#frflash.on{animation:fflash .8s ease-out both}
+@keyframes fflash{0%{opacity:.95}100%{opacity:0}}
+#frstage .sp{position:absolute;left:50%;top:50%;line-height:1;pointer-events:none;z-index:4;color:var(--sc)}
+.fbook .ph.q1{outline:3px solid #cd7f32}.fbook .ph.q2{outline:3px solid #c9d3dc}.fbook .ph.q3{outline:3px solid #ffd400;box-shadow:0 0 8px #ffd400}
+.fbook .ph.q1,.fbook .ph.q2,.fbook .ph.q3{outline-offset:1px}
+.fbook .stl{margin-top:3px;font-size:15px;color:var(--muted)}.fbook .stl b{color:var(--ink)}
+.fbook .stl i{font-style:normal;font-weight:800}.fbook .stl .c1{color:#c2742a}.fbook .stl .c2{color:#8d99a6}.fbook .stl .c3{color:#e0a800}
+#frec{position:absolute;left:0;right:0;top:8%;height:160px;display:none;z-index:9;pointer-events:none;text-align:center}
+#frec .rays{position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(from 0deg,rgba(255,212,0,.5) 0 8deg,transparent 8deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 8%,transparent 68%);mask:radial-gradient(circle,#000 8%,transparent 68%);animation:rspin 7s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+#frec .t{position:absolute;left:0;right:0;top:50%;margin-top:-30px;font-size:46px;font-weight:900;letter-spacing:.04em;line-height:1;background:linear-gradient(100deg,#ffd400 35%,#fff 50%,#ffd400 65%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #b9770e) drop-shadow(0 0 16px #ffb300);animation:rpop .9s cubic-bezier(.2,1.7,.4,1) both,rshine 1.6s .8s linear infinite}
+@keyframes rpop{0%{transform:scale(0) rotate(-14deg)}60%{transform:scale(1.3) rotate(4deg)}100%{transform:scale(1) rotate(-3deg)}}
+@keyframes rshine{from{background-position:130% 0}to{background-position:-130% 0}}
+#frec .cf{position:absolute;left:50%;top:50%;width:10px;height:16px;border-radius:2px}
+.fbook{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.fbook .ph{flex:0 0 64px;height:84px;border-radius:10px;object-fit:cover;background:#8e9ba5}
+.fbook .ph.lock{filter:brightness(0) opacity(.28)}
+.fbook .nm{font-size:20px;font-weight:800}.fbook .in{font-size:15px;color:var(--muted);margin-top:2px}.fbook .in b{color:var(--ink)}
 </style>
 </head>
 <body class="nosel">
@@ -147,7 +196,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 <div id="fish"><canvas id="fcv" width="696" height="1200"></canvas>
 <div id="ftop"><button id="fback">Zurück</button><span id="fw"></span></div>
 <div id="fmsg"></div><button id="fstat">Zur Statistik</button><button id="fbtn">Auswerfen</button>
-<div id="fres"><img id="frimg" alt=""><h2 id="frt"></h2><div id="frs"></div><button id="frok">Weiter</button></div></div>
+<div id="fres"><div id="frflash"></div><div id="frec"><div class="rays"></div><div class="t">NEUER REKORD!</div></div><div id="frnew">✨ Neu im Fischbuch!</div><div id="frstage"><div id="frrays"></div><div id="frwrap"><img id="frimg" alt=""><div id="frshine"></div><div id="frstars"></div></div><div id="frtag"></div></div><h2 id="frt"></h2><div id="frs"></div><button id="frok">Weiter</button></div></div>
 <script>
 /* ================= EINSTELLUNGEN ================= */
 const SETTINGS = {
@@ -155,7 +204,7 @@ const SETTINGS = {
   TOP_N: 6,            // wie viele "Häufig" Sätze oben (ohne Ja/Nein)
   MOVE_CANCEL_PX: 12,  // Finger bewegt sich weiter als das = Abbruch (Scrollen)
   OVERLAY_MS: 1300,    // so lange bleibt "Kopiert"
-  VERSION: '4.0',
+  VERSION: '4.3',
   SYNC_URL: 'https://script.google.com/macros/s/AKfycby8lsbrYgDTYAMQhmZUTKqi6xaq8bDfMF0t33MGyd75_550kPTu-EPS5QWOBwiiMSVELw/exec',         // Apps-Script-Web-App-Adresse (leer = Konto/Sync aus)
   SYNC_KEY: 'nXhLX4FZXBe93cNBHo1hpV_FBncpdozY',
   FAV_HOLD_MS: 600,
@@ -219,6 +268,28 @@ function saveStats(){ try{localStorage.setItem(LSST,JSON.stringify(stats));}catc
 function statCopy(){ stats.copies++; dayRec().cp++; saveStats(); }
 function statTrain(level,reward){ stats['tr'+level]++; stats['e'+level]+=reward; stats.earned+=reward; const d=dayRec(); d.tr++; d.kr+=reward; saveStats(); }
 function streakDays(){ let n=0; const d=new Date(); for(;;){ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const r=stats.days[k]; if(r&&(r.tr||r.cp)){ n++; d.setDate(d.getDate()-1); } else if(n===0 && k===today()){ d.setDate(d.getDate()-1); } else break; } return n; }
+function fischbuchBox(l){
+  if(typeof FISH_CATALOG==='undefined') return;
+  l.appendChild(el('h2',null,'📖 Fischbuch'));
+  FISH_CATALOG.forEach(f=>{
+    const b=book[f.id]||{n:0,best:0,date:''}, got=b.n>0;
+    const bq=(b.s3>0?3:b.s2>0?2:b.s1>0?1:0);
+    const row=el('div','fbook'); const im=document.createElement('img'); im.className='ph'+(got?'':' lock')+(bq?' q'+bq:''); im.loading='lazy'; im.src=f.images[Math.floor((f.images.length-1)/2)]; im.alt='';
+    const t=el('div'); t.appendChild(el('div','nm',got?f.name:'???'));
+    const info=el('div','in'); info.innerHTML=got?('Rekord: <b>'+b.best+' g</b>'+(b.date?' ('+fmtDay(b.date)+')':'')+'<br>Gefangen total: <b>'+b.n+'</b>'+'<div class="stl"><i class="c1">★ Bronze:</i> <b>'+(b.s1||0)+'</b><br><i class="c2">★★ Silber:</i> <b>'+(b.s2||0)+'</b><br><i class="c3">★★★ Gold:</i> <b>'+(b.s3||0)+'</b></div>'):'Noch nicht gefangen';
+    t.appendChild(info); row.appendChild(im); row.appendChild(t); l.appendChild(row);
+  });
+  if(typeof FISH_JUNK!=='undefined' && FISH_JUNK.length){
+    l.appendChild(el('h2',null,'🧰 Fundstücke'));
+    FISH_JUNK.forEach(f=>{
+      const b=book[f.id]||{n:0,best:0,date:''}, got=b.n>0;
+      const row=el('div','fbook'); const im=document.createElement('img'); im.className='ph'+(got?'':' lock'); im.loading='lazy'; im.src=f.image; im.alt='';
+      const t=el('div'); t.appendChild(el('div','nm',got?f.name:'???'));
+      const info=el('div','in'); info.innerHTML=got?('Gefunden: <b>'+b.n+'</b>'+(b.date?'<br>Zuerst: '+fmtDay(b.date):'')):'Noch nicht gefunden';
+      t.appendChild(info); row.appendChild(im); row.appendChild(t); l.appendChild(row);
+    });
+  }
+}
 function openStats(){
   document.getElementById('sbal').textContent=kronen;
   const l=document.getElementById('slist'); l.innerHTML='';
@@ -234,6 +305,7 @@ function openStats(){
   row('Tage in Folge aktiv',streakDays());
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
   row('Lieblingssatz',top?top[1]+'x':'-',top?top[0]:'Noch nichts kopiert');
+  fischbuchBox(l);
   accountBox(l);
   document.getElementById('stats').style.display='flex'; document.body.style.overflow='hidden';
 }
@@ -530,7 +602,7 @@ function loadSheet(manual){
 }
 /* ============ KONTO & SYNC (v3.9) ============ */
 /*SYNC_CORE_START*/
-function emptyState(){ return {kronen:0,worms:0,stats:{earned:0,e1:0,e2:0,tr1:0,tr2:0,copies:0,days:{}},counts:{},favs:[]}; }
+function emptyState(){ return {kronen:0,worms:0,book:{},stats:{earned:0,e1:0,e2:0,tr1:0,tr2:0,copies:0,days:{}},counts:{},favs:[]}; }
 function num(x){ x=Number(x); return isFinite(x)?x:0; }
 function diffState(a,b){
   const d={kronen:num(a.kronen)-num(b.kronen),worms:num(a.worms)-num(b.worms),stats:{days:{}},counts:{},favAdd:[],favDel:[]};
@@ -541,6 +613,13 @@ function diffState(a,b){
     if(r.tr||r.kr||r.cp) d.stats.days[day]=r;
   });
   Object.keys(a.counts||{}).forEach(function(k){ const v=num(a.counts[k])-num((b.counts||{})[k]); if(v) d.counts[k]=v; });
+  d.book={};
+  Object.keys(a.book||{}).forEach(function(id){
+    const x=a.book[id], y=(b.book||{})[id]||{n:0,best:0,date:''};
+    const ds1=num(x.s1)-num(y.s1), ds2=num(x.s2)-num(y.s2), ds3=num(x.s3)-num(y.s3);
+    const dn=num(x.n)-num(y.n), better=num(x.best)>num(y.best);
+    if(dn||better||ds1||ds2||ds3) d.book[id]={n:dn,best:better?num(x.best):0,date:better?String(x.date||''):'',s1:ds1,s2:ds2,s3:ds3};
+  });
   d.favAdd=(a.favs||[]).filter(function(k){ return (b.favs||[]).indexOf(k)<0; });
   d.favDel=(b.favs||[]).filter(function(k){ return (a.favs||[]).indexOf(k)<0; });
   return d;
@@ -554,6 +633,12 @@ function applyDelta(s,d){
   Object.keys(days).sort().slice(-400).forEach(function(k){ n.stats.days[k]=days[k]; });
   const c=s.counts||{}; Object.keys(c).forEach(function(k){ n.counts[k]=num(c[k]); });
   const dc=d.counts||{}; Object.keys(dc).forEach(function(k){ const v=Math.round(num(n.counts[k])+num(dc[k])); if(v>0) n.counts[k]=v; else delete n.counts[k]; });
+  n.book={}; const sb=s.book||{}, db=d.book||{};
+  Object.keys(sb).forEach(function(id){ n.book[id]={n:Math.max(0,Math.round(num(sb[id].n))),best:Math.max(0,Math.round(num(sb[id].best))),date:String(sb[id].date||'').slice(0,10),s1:Math.max(0,Math.round(num(sb[id].s1))),s2:Math.max(0,Math.round(num(sb[id].s2))),s3:Math.max(0,Math.round(num(sb[id].s3)))}; });
+  Object.keys(db).forEach(function(id){ if(id.length>30) return; const o=n.book[id]||(n.book[id]={n:0,best:0,date:'',s1:0,s2:0,s3:0});
+    o.n=Math.max(0,Math.round(o.n+num(db[id].n)));
+    o.s1=Math.max(0,Math.round(o.s1+num(db[id].s1))); o.s2=Math.max(0,Math.round(o.s2+num(db[id].s2))); o.s3=Math.max(0,Math.round(o.s3+num(db[id].s3)));
+    if(num(db[id].best)>o.best){ o.best=Math.round(num(db[id].best)); o.date=String(db[id].date||'').slice(0,10); } });
   const fav={}; (s.favs||[]).forEach(function(k){ fav[k]=1; });
   (d.favAdd||[]).forEach(function(k){ fav[String(k)]=1; }); (d.favDel||[]).forEach(function(k){ delete fav[String(k)]; });
   n.favs=Object.keys(fav);
@@ -567,10 +652,11 @@ let syncing=false, lastTry=0, syncTimer=null;
 const SYNC_ON=()=>!!(SETTINGS.SYNC_URL && SETTINGS.SYNC_KEY);
 function jget(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?def:v; }catch(e){ return def; } }
 function jset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-function localState(){ return {kronen:kronen,worms:worms,stats:JSON.parse(JSON.stringify(stats)),counts:Object.assign({},counts),favs:favs.slice()}; }
+function localState(){ return {kronen:kronen,worms:worms,book:JSON.parse(JSON.stringify(book)),stats:JSON.parse(JSON.stringify(stats)),counts:Object.assign({},counts),favs:favs.slice()}; }
 function installState(s){
   kronen=s.kronen; try{localStorage.setItem('sh1_kronen',String(kronen));}catch(e){}
   worms=Math.max(0,Math.round(Number(s.worms)||0)); try{localStorage.setItem('sh1_worms',String(worms));}catch(e){} if(typeof showW==='function') showW();
+  book=s.book&&typeof s.book==='object'?s.book:{}; try{localStorage.setItem('sh1_book',JSON.stringify(book));}catch(e){}
   stats=s.stats; stats.days=stats.days||{}; saveStats();
   counts=s.counts; saveCounts(); favs=s.favs; saveFavs(); showK();
 }
@@ -590,6 +676,7 @@ async function doSync(kind){
     const j=await r.json();
     if(!j.ok){ setCloud(' · ☁✗'); return j; }
     if(j.state && j.state.worms===undefined) j.state.worms=P.Bp.worms||0;
+    if(j.state && j.state.book===undefined) j.state.book=P.Bp.book||{};
     const extra=diffState(localState(),P.Bp);
     installState(applyDelta(j.state,extra));
     jset(nk,j.state); try{localStorage.removeItem(pk);}catch(e){}
@@ -644,6 +731,10 @@ const FISH = {
   PACK_PRICE: 20,       // Preis der Packung in Kronen
   MAX_WORMS: 0,         // Maximum Wuermer (0 = unbegrenzt)
   START_WORMS: 0,       // Wuermer fuer ein neues Konto/Geraet
+  WEIGHT_SKEW: 3,       // Gewicht = min + (max-min) * zufall^SKEW. 1 = gleichmaessig, hoeher = mehr kleine Fische, selten grosse
+  STAR_CHANCE: 0.10,    // Anteil der Fische mit Sternen (0 = nie)
+  STAR_SPLIT: [6,3,1],  // Verteilung Bronze(1 Stern) / Silber(2) / Gold(3), relativ
+  JUNK_SHARE: 0.15,     // Anteil der Treffer, die ein Fundstueck statt Fisch sind (0 = nie)
   HIT_CHANCE: 0.5,      // Wahrscheinlichkeit, dass ein Fisch am Haken ist (sonst leerer Haken)
   WAIT_MIN_MS: 2000,    // Wartezeit nach dem Auswerfen (zufaellig zwischen min und max)
   WAIT_MAX_MS: 6000,
@@ -653,13 +744,32 @@ const FISH = {
    id = Kurzname, name = Anzeige, weight = [min,max] Gramm, chance = relative Haeufigkeit,
    images = Bilder (Ordner img/fish/). Mehrere Bilder = Variante wird zufaellig gewaehlt. */
 const FISH_CATALOG = [
-  { id:'scholle', name:'Scholle', weight:[300,1800], chance:100, images:['img/fish/scholle_1.jpg','img/fish/scholle_2.jpg'] }
+  { id:'hering', name:'Hering', weight:[80,450], chance:100, images:['img/fish/hering_1.jpg','img/fish/hering_2.jpg','img/fish/hering_3.jpg','img/fish/hering_4.jpg','img/fish/hering_5.jpg'] },
+  { id:'flunder', name:'Flunder', weight:[250,2500], chance:90, images:['img/fish/flunder_1.jpg','img/fish/flunder_2.jpg','img/fish/flunder_3.jpg'] },
+  { id:'kliesche', name:'Kliesche', weight:[100,700], chance:80, images:['img/fish/kliesche_1.jpg','img/fish/kliesche_2.jpg','img/fish/kliesche_3.jpg','img/fish/kliesche_4.jpg','img/fish/kliesche_5.jpg'] },
+  { id:'scholle', name:'Scholle', weight:[300,3500], chance:70, images:['img/fish/scholle_1.jpg','img/fish/scholle_2.jpg','img/fish/scholle_3.jpg','img/fish/scholle_4.jpg','img/fish/scholle_5.jpg'] },
+  { id:'makrele', name:'Makrele', weight:[200,1200], chance:60, images:['img/fish/makrele_1.jpg','img/fish/makrele_2.jpg','img/fish/makrele_3.jpg'] },
+  { id:'hornhecht', name:'Hornhecht', weight:[150,1000], chance:50, images:['img/fish/hornhecht_1.jpg','img/fish/hornhecht_2.jpg','img/fish/hornhecht_3.jpg'] },
+  { id:'meerforelle', name:'Meerforelle', weight:[500,5000], chance:40, images:['img/fish/meerforelle_1.jpg','img/fish/meerforelle_2.jpg','img/fish/meerforelle_3.jpg','img/fish/meerforelle_4.jpg','img/fish/meerforelle_5.jpg'] },
+  { id:'dorsch', name:'Dorsch', weight:[400,8000], chance:35, images:['img/fish/dorsch_1.jpg','img/fish/dorsch_2.jpg','img/fish/dorsch_3.jpg','img/fish/dorsch_4.jpg'] },
+  { id:'seeskorpion', name:'Seeskorpion', weight:[80,600], chance:30, images:['img/fish/seeskorpion_1.jpg','img/fish/seeskorpion_2.jpg'] },
+  { id:'steinbutt', name:'Steinbutt', weight:[800,6000], chance:15, images:['img/fish/steinbutt_1.jpg','img/fish/steinbutt_2.jpg','img/fish/steinbutt_3.jpg'] },
+  { id:'wolfsbarsch', name:'Wolfsbarsch', weight:[500,5000], chance:10, images:['img/fish/wolfsbarsch_1.jpg','img/fish/wolfsbarsch_2.jpg'] }
 ];
-const FISH_MISS = { name:'Leerer Haken', text:'Pech gehabt.', image:'img/fish/leer.jpg' };
+/* Fundstuecke (kein Fisch, kein Gewicht, nur Zaehler). Neue einfach als neue Zeile eintragen; Bild in img/fish/. */
+const FISH_JUNK = [
+  { id:'dose', name:'Dose', chance:100, image:'img/fish/dose_1.jpg' },
+  { id:'krabbe', name:'Krabbe', chance:100, image:'img/fish/krabbe_1.jpg' },
+  { id:'seestern', name:'Seestern', chance:100, image:'img/fish/seestern_1.jpg' }
+];
+const FISH_MISS = { name:'Leerer Haken', text:'Pech gehabt.', images:['img/fish/leer.jpg','img/fish/haken_1.jpg'] };
 const FISH_ROD = { bg:'img/rute_bg.jpg', rod:'img/rute_stab.png' };
 
 let worms = FISH.START_WORMS;
 try{ const w=localStorage.getItem('sh1_worms'); if(w!==null) worms=parseInt(w,10)||0; }catch(e){}
+let book={}; try{ book=JSON.parse(localStorage.getItem('sh1_book')||'{}')||{}; }catch(e){ book={}; }
+function saveBook(){ try{localStorage.setItem('sh1_book',JSON.stringify(book));}catch(e){} }
+function fmtDay(d){ const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||''); return m?(m[3]+'.'+m[2]+'.'+m[1]):''; }
 function saveW(){ try{localStorage.setItem('sh1_worms',String(worms));}catch(e){} showW(); }
 function showW(){ const e=document.getElementById('wm'); if(e) e.textContent='🪱 '+worms; const f=document.getElementById('fw'); if(f) f.textContent='🪱 '+worms+(worms===1?' Wurm':' Würmer'); }
 showW();
@@ -766,20 +876,76 @@ showW();
       t2=setTimeout(()=>endCast('Zu spät. Der Fisch ist weg. Wirf erneut aus.',true),W.win); },
       W.min+Math.random()*(W.max-W.min));
   }
-  function pickFish(){
-    const tot=FISH_CATALOG.reduce((a,f)=>a+(f.chance||1),0); let r=Math.random()*tot;
-    for(const f of FISH_CATALOG){ r-=(f.chance||1); if(r<=0) return f; } return FISH_CATALOG[0];
+  function pickFrom(arr){
+    const tot=arr.reduce((a,f)=>a+(f.chance||1),0); let r=Math.random()*tot;
+    for(const f of arr){ r-=(f.chance||1); if(r<=0) return f; } return arr[0];
   }
   function showResult(){
     clearTimeout(t2); st='res'; mode='out'; msg('');
     const hit=Math.random()<FISH.HIT_CHANCE && FISH_CATALOG.length;
-    if(hit){ const f=pickFish(); const grams=Math.round(f.weight[0]+Math.random()*(f.weight[1]-f.weight[0]));
-      g('frimg').src=f.images[Math.floor(Math.random()*f.images.length)]; g('frt').textContent=f.name; g('frs').textContent=''; lastCatch={id:f.id,grams:grams};
-    } else { g('frimg').src=FISH_MISS.image; g('frt').textContent=FISH_MISS.name; g('frs').textContent=FISH_MISS.text; lastCatch=null; }
+    g('frec').style.display='none'; g('frnew').style.display='none'; g('frs').className=''; setStar(0);
+    if(hit){
+      const junk=FISH_JUNK.length && Math.random()<(FISH.JUNK_SHARE||0);
+      if(junk){
+        const f=pickFrom(FISH_JUNK);
+        const rec=book[f.id]||(book[f.id]={n:0,best:0,date:''});
+        const first=rec.n===0; rec.n++; if(first) rec.date=today();
+        saveBook(); scheduleSync();
+        g('frimg').src=f.image; g('frt').textContent=f.name; g('frs').textContent='Fundstück'; 
+        if(first){ g('frnew').style.display='block'; }
+      } else {
+        const f=pickFrom(FISH_CATALOG); const k=f.skew||FISH.WEIGHT_SKEW||1;
+        const n=f.images.length, u=Math.random();
+        const grams=Math.round(f.weight[0]+(f.weight[1]-f.weight[0])*Math.pow(u,k));
+        const rec=book[f.id]||(book[f.id]={n:0,best:0,date:''});
+        const first=rec.n===0, isRec=!first && grams>rec.best;
+        rec.n++; if(first||grams>rec.best){ rec.best=grams; rec.date=today(); }
+        let star=0;
+        if(Math.random()<(FISH.STAR_CHANCE||0)){ const sp=FISH.STAR_SPLIT||[1,0,0], tt=sp[0]+sp[1]+sp[2]; let r=Math.random()*tt; star=r<sp[0]?1:(r<sp[0]+sp[1]?2:3); rec['s'+star]=(rec['s'+star]||0)+1; }
+        saveBook(); scheduleSync();
+        g('frimg').src=f.images[Math.min(n-1,Math.floor(u*n))]; g('frt').textContent=f.name; setStar(star);
+        g('frs').textContent=grams+' g'; g('frs').className='w';
+        if(first){ g('frnew').style.display='block'; }
+        if(isRec){ recordFx(); }
+      }
+    } else { const mi=FISH_MISS.images[Math.floor(Math.random()*FISH_MISS.images.length)]; g('frimg').src=mi; g('frt').textContent=FISH_MISS.name; g('frs').textContent=FISH_MISS.text; }
     g('fres').style.display='flex';
   }
+  function setStar(q){
+    const w=g('frwrap'), st=g('frstage'), s=g('frstars'), tg=g('frtag'), fl=g('frflash');
+    w.className=q?'q'+q:''; st.className=q?'q'+q:''; s.className=q?'q'+q:''; tg.className=q?'q'+q:''; s.innerHTML='';
+    st.querySelectorAll('.sp').forEach(e=>e.remove()); fl.classList.remove('on');
+    if(!q) return;
+    for(let i=0;i<q;i++){ const e=document.createElement('i'); e.textContent='★'; e.style.animationDelay=(0.55+i*0.28)+'s'; s.appendChild(e); }
+    tg.textContent=['BRONZE','SILBER','GOLD!'][q-1]; void tg.offsetWidth; setTimeout(()=>tg.classList.add('on'),350);
+    const cols=[['#f0b074','#cd7f32','#fff1dc'],['#ffffff','#dfe9ff','#b9c6d6'],['#ffd400','#fff4b0','#ff9f1c','#fff']][q-1];
+    const N=[10,20,38][q-1];
+    setTimeout(()=>{
+      for(let k=0;k<N;k++){
+        const c=document.createElement('i'); c.className='sp'; c.textContent=k%3?'✦':'★'; c.style.fontStyle='normal'; c.style.color=cols[k%cols.length];
+        c.style.fontSize=(12+Math.random()*(q*8+8))+'px'; c.style.textShadow='0 0 8px '+cols[k%cols.length];
+        st.appendChild(c);
+        const a=Math.random()*Math.PI*2, d=(q===3?120:90)+Math.random()*(q===3?240:150), rot=Math.random()*540-270;
+        c.animate([{transform:'translate(-50%,-50%) scale(0) rotate(0)',opacity:1},{transform:'translate(calc(-50% + '+Math.cos(a)*d*0.7+'px),calc(-50% + '+Math.sin(a)*d*0.7+'px)) scale(1.3) rotate('+rot*0.5+'deg)',opacity:1,offset:.4},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+(Math.sin(a)*d+30)+'px)) scale(.3) rotate('+rot+'deg)',opacity:0}],{duration:1100+Math.random()*900,delay:Math.random()*350,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+      }
+      if(q>=2){ fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+      if(q===3 && navigator.vibrate){ try{navigator.vibrate([40,30,40,30,80]);}catch(e){} }
+    },450);
+  }
+  function recordFx(){
+    const r=g('frec'); r.style.display='block'; const t=r.querySelector('.t'); t.style.animation='none'; void t.offsetWidth; t.style.animation='';
+    const cols=['#ffd400','#ff5a5f','#4cc9f0','#80ed99','#fff','#ff9f1c'];
+    r.querySelectorAll('.cf').forEach(e=>e.remove());
+    for(let i=0;i<46;i++){
+      const c=document.createElement('i'); c.className='cf'; c.style.background=cols[i%cols.length];
+      const a=Math.random()*Math.PI*2, d=110+Math.random()*190, rot=Math.random()*720-360;
+      r.appendChild(c);
+      c.animate([{transform:'translate(0,0) rotate(0) scale(1)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d-40)+'px) rotate('+rot+'deg) scale(1)',opacity:1,offset:.45},{transform:'translate('+Math.cos(a)*d*1.2+'px,'+(Math.sin(a)*d+260)+'px) rotate('+rot*1.5+'deg) scale(.8)',opacity:0}],{duration:1500+Math.random()*900,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+    }
+    if(navigator.vibrate){ try{navigator.vibrate([60,40,60]);}catch(e){} }
+  }
   let lastCatch=null;
-  g('frok').onclick=()=>{ g('fres').style.display='none'; setIdle(); go('idle'); };
+  g('frok').onclick=()=>{ g('fres').style.display='none'; g('frec').style.display='none'; setIdle(); go('idle'); };
   g('fbtn').onclick=()=>{
     if(st==='idle'){
       if(worms<1){ msg('Zeit einzupacken und mit Arbeit neue Würmer zu verdienen.'); g('fstat').style.display='block'; return; }
